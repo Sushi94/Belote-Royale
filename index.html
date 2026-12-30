@@ -340,6 +340,7 @@ body:not(.anim) #scene *{animation:none!important}@media (prefers-reduced-motion
 :root[data-skin] .tile i{border:0;background:none;box-shadow:none;width:66px;height:66px;flex:none;outline:0}:root[data-skin] .tile i::before,:root[data-skin] .tile i::after{display:none}.tile i .gi{width:66px;height:66px}
 .gi{filter:drop-shadow(0 3px 3px #000a);overflow:visible}.duo button{display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.1}.duo .gi{width:36px;height:36px;flex:none}
 .anim .gi .tourne{animation:tour 9s linear infinite}.anim .gi .inv{animation-direction:reverse;animation-duration:5.5s}.anim .gi .eclat{animation:clign 1.4s ease-in-out infinite alternate}@keyframes tour{to{rotate:360deg}}@keyframes clign{to{opacity:.3}}
+.etat{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;text-align:center;font-weight:800;padding:10px;border-radius:14px;background:#000e;color:#fff;border:2px solid #f2b632}.etat[data-e=ok]{border-color:#2fbf71}.etat[data-e=ko]{border-color:#ff4d5e}
 </style></head><body><div id="dec"></div><main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),S='♠♥♦♣',R=['7','8','9','J','Q','K','10','A'],LAB={S0:'♠',S1:'♥',S2:'♦',S3:'♣',S4:'Sans atout',S5:'Tout atout'},suitName=t=>LAB['S'+t];
@@ -646,7 +647,8 @@ function lobbyMsg(){avs[0]=cfg.av;for(const s in conns)if(conns[s].open)conns[s]
 function quit(){G=null;V=null;clearTimeout(timer);const p=peer;peer=null;setTimeout(()=>p?.destroy(),300);bandeau(0);relance=null;conns={};conn=null;host=true;screen='menu';msg='';draw()}
 function create(){avs=[];ids=[];if(!window.Peer)return fail('Pas de connexion internet.');quit();
  code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
- seats=[cfg.nom||'Hôte',null,null,null];screen='wait';msg='Création du salon…';draw();
+ seats=[cfg.nom||'Hôte',null,null,null];screen='wait';msg='Création du salon…';draw();ouvrir()}
+function ouvrir(){
  const p=peer=new Peer(PRE+code);
  p.on('open',()=>{if(screen=='wait'){screen='lobby';msg='';draw()}});
  p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!p.destroyed)p.reconnect()},1500));
@@ -668,9 +670,9 @@ function bandeau(on){let e=$('.reco');if(!on)return e?.remove();if(!e){e=documen
 function join(k){k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!=5)return fail('Le code fait 5 caractères.');if(!window.Peer)return fail('Pas de connexion internet.');
  quit();host=false;code=k;screen='wait';msg='Connexion au salon…';draw();
  const p=peer=new Peer();let essais=0,deja=0,garde,cause='',pings=0;
- const pourquoi=()=>deja?'Connexion perdue. Entre le même code pour revenir.':cause=='peer-unavailable'?'Aucun salon avec ce code. L’hôte doit garder le jeu ouvert à l’écran.':/network|server|socket/.test(cause)?'Le serveur de connexion ne répond pas. Réessaie dans quelques minutes.':'La liaison entre les téléphones échoue. Essayez sur le même Wi-Fi.';
+ const pourquoi=()=>deja?'Connexion perdue. Entre le même code pour revenir.':cause=='peer-unavailable'?'Aucun salon avec ce code. L’écran de l’hôte doit indiquer « Salon en ligne ».':/network|server|socket/.test(cause)?'Le serveur de connexion ne répond pas. Réessaie dans quelques minutes.':'La liaison entre les téléphones échoue. Essayez sur le même Wi-Fi.';
  const lost=t=>{if(peer!==p)return;ss.set('salon',0);quit();fail(t)};
- const plus=e=>{if(e?.type)cause=e.type;if(peer!==p)return;clearTimeout(garde);if(++essais>(deja?40:6))return lost(pourquoi());if(deja)bandeau(1);else{msg='Connexion au salon… nouvel essai';draw()}garde=setTimeout(relier,3000)};
+ const plus=e=>{if(e?.type)cause=e.type;if(peer!==p)return;clearTimeout(garde);if(++essais>(deja?40:12))return lost(pourquoi());if(deja)bandeau(1);else{msg='Connexion au salon… nouvel essai';draw()}garde=setTimeout(relier,3000)};
  const relier=()=>{if(peer!==p)return;clearTimeout(garde);if(p.destroyed)return lost(pourquoi());if(p.disconnected){p.reconnect();return plus()}
   const old=conn;conn=null;old?.close();const c=conn=p.connect(PRE+k,{reliable:true});garde=setTimeout(plus,9000);recu=Date.now();
   c.on('open',()=>c.send({k:'j',nom:cfg.nom||'Ami',av:cfg.av,pid}));
@@ -685,6 +687,22 @@ function join(k){k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!=5
  relance=()=>{if(peer===p&&pings&&Date.now()-recu>12000)relier()}}
 setInterval(()=>{if(host){if(peer?.disconnected&&!peer.destroyed)peer.reconnect();for(const i in conns)if(conns[i].open&&conns[i].v2)conns[i].send({k:'p'})}else if(!document.hidden)relance?.()},4000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(peer?.disconnected&&!peer.destroyed)peer.reconnect();if(!host)relance?.()});
+/* L'hôte vérifie que son salon est réellement joignable */
+let sonde=null,etat='';
+function afficherEtat(){let e=$('.etat');if(!(host&&peer&&screen=='lobby'))return e?.remove();if(!e){e=document.createElement('div');e.className='etat';document.body.append(e)}
+ e.dataset.e=etat;const t={ok:'Salon en ligne : le code fonctionne',ko:'Salon injoignable, remise en ligne…',nsp:'Salon impossible à vérifier sur ce réseau'}[etat]||'Vérification du salon…';if(e.textContent!=t)e.textContent=t}
+function verifier(){if(!host||!peer||screen!='lobby'||sonde||document.hidden)return;
+ if(peer.destroyed)return ouvrir();if(peer.disconnected)return peer.reconnect();
+ const cible=peer,t=sonde=new Peer();let d;
+ const fin=x=>{if(sonde!==t)return;sonde=null;clearTimeout(d);t.destroy();if(peer!==cible)return;etat=x;afficherEtat();
+  if(x=='ko'){if(!peer.disconnected)peer.disconnect();setTimeout(verifier,4000)}};
+ d=setTimeout(()=>fin('nsp'),12000);
+ t.on('open',()=>t.connect(PRE+code).on('open',()=>fin('ok')));
+ t.on('error',e=>fin(e.type=='peer-unavailable'?'ko':'nsp'))}
+setInterval(verifier,15000);
+setInterval(()=>{if(!(host&&screen=='lobby'))etat='';else if(!etat)verifier();afficherEtat()},1000);
+/* au retour sur le jeu, l'iPhone garde souvent une liaison morte : on en ouvre une neuve */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!host||!peer||peer.destroyed)return;etat='';if(!peer.disconnected)peer.disconnect();setTimeout(verifier,3000)});
 function fail(t){msg=t;screen='join';draw()}
 
 /* ——— Avatars et emojis ——— */
