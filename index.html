@@ -262,6 +262,25 @@ main.jeu:has(.actions) .tour{display:none}
 @media (orientation:landscape) and (max-height:600px){.barre{grid-template-columns:32px 1fr 1fr 32px;gap:4px}.barre .eq p b{font-size:1.05rem}.barre .eq p{font-size:.65rem}.barre .eq em{margin-left:2px;font-size:.7rem}}
 @media (max-height:720px) and (orientation:portrait){.barre .eq .jauge{display:none}.jeu .cd>.table{min-height:170px;flex-basis:170px}.hand{--w:min(62px,16.5vw);padding-top:16px}
 .actions .trois{grid-template-columns:repeat(6,1fr);gap:4px}.actions .suit{min-height:38px}.pas{margin:4px 0}.pas button{min-height:36px}.actions .rang button{min-height:40px}.actions>.passer{min-height:36px;margin-top:4px}}
+input#goal{margin-top:8px}
+.pl .bul.mise,.p0 .bul.mise{display:flex;align-items:center;gap:6px;font-size:1.5rem;line-height:1.2;padding:4px 12px;border-radius:14px;border:3px solid var(--accent);box-shadow:0 6px 16px #000a;z-index:5}
+.bul.mise i{display:inline;width:auto;height:auto;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font-style:normal;font-size:2rem;line-height:1;color:#111;animation:none}.bul.mise i::after{content:none}
+.bul.mise i.r{color:#c81e3a}.pl .bul.passe{background:#000c;color:#fff;font-size:.8rem}
+.p0 .bul.mise{top:auto;bottom:100%}
+.mise-centre{position:absolute;left:50%;top:47%;translate:-50% -50%;z-index:2;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:8px;background:#fff;color:#111;border:3px solid var(--accent);border-radius:16px;padding:4px 14px;white-space:nowrap;box-shadow:0 8px 20px #0009;text-shadow:none}
+.mise-centre small{grid-column:1/-1;text-align:center;font-size:.7rem;font-weight:800}.mise-centre b{font:800 2rem/1.1 Figtree,sans-serif}.mise-centre i{font-style:normal;font-size:2.4rem;line-height:1}.mise-centre i.r{color:#c81e3a}
+.memo{position:absolute;left:-4px;bottom:-4px;z-index:3;display:grid;grid-template-columns:repeat(3,27px);grid-template-rows:auto 21px 21px 21px;gap:1px;min-height:0;padding:3px 4px 4px;border-radius:12px;background:var(--nav);line-height:1}
+.memo small{grid-column:1/-1;font-size:.6rem;padding-bottom:2px}
+.memo span{background:#fff;color:#111;border-radius:5px;font:800 .8rem/21px Figtree,sans-serif;letter-spacing:-.5px}.memo span.r{color:#c81e3a}.memo span.w{background:#ffd75e;box-shadow:0 0 0 2px #fff}
+.memo .m2{grid-area:2/2}.memo .m1{grid-area:3/1}.memo .m3{grid-area:3/3}.memo .m0{grid-area:4/2}
+.montants{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}.montants button{min-height:38px;padding:0;font-size:.95rem;font-weight:800}
+main.jeu:has(.actions) .hand{padding-bottom:28px}
+@media (max-height:720px) and (orientation:portrait){.montants{margin:4px 0}.montants button{min-height:30px;font-size:.85rem}main.jeu:has(.actions) .hand{padding-bottom:18px}}
+.coupee{position:fixed;overflow:hidden;pointer-events:none;z-index:5}
+.coupee div{position:absolute;left:0;right:0;top:calc(47% - 30px);text-align:center;rotate:-22deg}
+.coupee b{display:inline-block;font:800 2.6rem/1.2 var(--disp);color:#ffd75e;letter-spacing:.04em;white-space:nowrap;-webkit-text-stroke:6px #4a2c05;paint-order:stroke fill;filter:drop-shadow(0 4px 6px #000a)}
+.anim .coupee b{animation:trancher 1.2s both}
+@keyframes trancher{0%{opacity:0;scale:1.8}16%{opacity:1;scale:.95}24%,80%{opacity:1;scale:1}to{opacity:0;scale:1.05}}
 </style></head><body><div id="dec"></div><main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),S='♠♥♦♣',R=['7','8','9','J','Q','K','10','A'],LAB={S0:'♠',S1:'♥',S2:'♦',S3:'♣',S4:'Sans atout',S5:'Tout atout'},suitName=t=>LAB['S'+t];
@@ -284,7 +303,7 @@ const dureeDonne=mode=>1000+PAQUETS[mode].length*4*150+500;
 function deal(){const g=G,d=g.paquet&&g.paquet.length==32?coupe(g.paquet):melange();g.paquet=null;
  g.dealer=(g.dealer+1)%4;g.n++;
  const hands=[[],[],[],[]];for(const n of PAQUETS[g.mode])for(let i=1;i<5;i++)hands[(g.dealer+i)%4].push(...d.splice(0,n));
- Object.assign(g,{hands,turned:g.mode=='belote'?d.shift():null,deck:d,phase:'bid',turn:(g.dealer+1)%4,round:1,passes:0,bid:null,coinche:1,said:['','','',''],trick:[],pts:[0,0],plis:[0,0,0,0],bel:[0,0],belV:[0,0],belS:[],tas:[[],[]],ann:null,annPts:[0,0],annShow:null,lock:0,win:null,last:'',prev:null,key:'',endAt:0,hold:g.anim?Date.now()+dureeDonne(g.mode):0})}
+ Object.assign(g,{hands,turned:g.mode=='belote'?d.shift():null,deck:d,phase:'bid',turn:(g.dealer+1)%4,round:1,passes:0,bid:null,coinche:1,said:['','','',''],trick:[],pts:[0,0],plis:[0,0,0,0],bel:[0,0],belV:[0,0],belS:[],tas:[[],[]],joues:[],ann:null,annPts:[0,0],annShow:null,lock:0,win:null,last:'',prev:null,key:'',endAt:0,hold:g.anim?Date.now()+dureeDonne(g.mode):0})}
 // personne ne prend : on ramasse les mains, on coupe, on redonne
 function redonne(){const g=G;g.paquet=[];for(let i=1;i<5;i++)g.paquet.push(...g.hands[(g.dealer+i)%4]);if(g.turned!=null)g.paquet.push(g.turned);g.paquet.push(...g.deck);g.last='Tout le monde passe : nouvelle donne';deal()}
 
@@ -329,7 +348,7 @@ function play(s,c){const g=G;if(g.phase!='play'||g.lock||g.turn!=s)return;const 
  if(dit)g.said[s]=g.said[s]?g.said[s]+' '+dit:dit;
  if(g.trick.length<4)return next();
  g.lock=1;g.win=winner(g.trick,t).s;
- later(()=>{const w=g.win;g.pts[team(w)]+=g.trick.reduce((n,p)=>n+val(p.c,t),0);g.plis[w]++;g.prev=g.trick;g.tas[team(w)].push(...g.trick.map(p=>p.c));
+ later(()=>{const w=g.win;g.pts[team(w)]+=g.trick.reduce((n,p)=>n+val(p.c,t),0);g.plis[w]++;g.prev=g.trick;g.joues.push(g.trick);g.tas[team(w)].push(...g.trick.map(p=>p.c));
   if(g.ann&&g.annEq>=0&&g.plis.reduce((a,n)=>a+n,0)==1){g.annShow=[];g.ann.forEach((l,q)=>{if(team(q)==g.annEq)for(const a of l){g.annShow.push({s:q,nom:a.nom,pts:a.pts,cartes:a.cartes});g.annPts[g.annEq]+=a.pts}});g.hold=Date.now()+3000}g.trick=[];g.lock=0;g.win=null;g.turn=w;if(g.bots[w]&&Math.random()<.2)emote(w,[0,4,5][Math.random()*3|0]);
   if(!g.hands[0].length){g.pts[team(w)]+=10;g.paquet=[...g.tas[1-team(w)],...g.tas[team(w)]];endHand()}publish()},1400)}
 function endHand(){const g=G,{seat,t,v}=g.bid,A=team(seat),D=1-A,add=[0,0],plis=[g.plis[0]+g.plis[2],g.plis[1]+g.plis[3]];
@@ -363,20 +382,194 @@ function botBid(s){const g=G,h=g.hands[s];
  if(g.coinche==2)return{pass:1};
  const [p,t]=[0,1,2,3,4,5].map(t=>[power(h,t),t]).sort((a,b)=>b[0]-a[0])[0];
  if(g.bid&&team(g.bid.seat)!=team(s)&&g.bid.v>=130&&g.bid.v<250&&power(h,g.bid.t)>55)return{co:1};
+ if(g.bid&&g.bid.seat==(s+2)%4&&g.bid.v<160&&!/\d/.test(g.said[s])){const t2=g.bid.t,as=h.filter(c=>rk(c)==7&&su(c)!=t2).length;
+  const aide=t2<4?(h.includes(t2*8+3)?20:0)+(h.includes(t2*8+2)?10:0)+10*as:t2==4?10*h.filter(c=>rk(c)==7).length:10*h.filter(c=>rk(c)==3).length;
+  if(aide>=20)return{v:Math.min(160,g.bid.v+(aide>=40?20:10)),t:t2}}
  const partner=g.bid&&team(g.bid.seat)==team(s),v=Math.min(160,Math.floor((p+12)/10)*10);
  return !partner&&p>=68&&v>(g.bid?.v||0)?{v:Math.max(80,v),t}:{pass:1}}
-function botPlay(s){const g=G,t=g.bid.t,tr=g.trick,ok=legal(g.hands[s],tr,t,s);
- const low=[...ok].sort((a,b)=>val(a,t)-val(b,t)||str(a,t)-str(b,t));
- if(!tr.length){const atk=team(s)==team(g.bid.seat),tr_=ok.filter(c=>t<4&&su(c)==t).sort((a,b)=>str(b,t)-str(a,t));
-  if(atk&&tr_.length&&rk(tr_[0])==3)return tr_[0];
-  return ok.find(c=>rk(c)==(t==5?3:7)&&(t>3||su(c)!=t))??low[0]}
- const w=winner(tr,t);
- if(team(w.s)==team(s)&&(tr.length==3||str(w.c,t)==7))return low[low.length-1];
- const beat=low.filter(c=>winner([...tr,{s,c}],t).s==s);
- return team(w.s)!=team(s)&&beat.length?(tr.length==3?beat[beat.length-1]:beat[0]):low[0]}
+/* ——— Robots : joueur « humain » (compte les cartes, laisse le maître, charge, appelle) ——— */
+const IA=(()=>{const C=["♠","♥","♦","♣"],V=[[0,0,0,2,3,4,10,11],[0,0,3,4,10,11,14,20]];
+function moteur(T){
+  const tt=new Map(),PT=new Uint8Array(32);for(let c=0;c<32;c++)PT[c]=T==4?[0,0,0,2,3,4,10,19][c&7]:T==5?[0,0,1,3,5,6,9,14][c&7]:V[c>>3==T?1:0][c&7];
+  const pts=c=>PT[c],bat=(c,b)=>c>>3==b>>3?c>b:c>>3==T,
+  plus=c=>(255<<(c>>3)*8)&~((2<<c)-1),
+  maitre=t=>{let w=0;for(let i=1;i<t.length;i++)if(bat(t[i],t[w]))w=i;return w};
+  function coups(h,t,p){
+    let m=h[p];const w=t.length?maitre(t):0;
+    if(t.length){const s=t[0]>>3,b=t[w],meme=m&(255<<s*8),at=T<4?m&(255<<T*8):0;
+      if(meme)m=s==T||T==5?(meme&plus(b))||meme:meme;
+      else if(at&&t.length-w!=2)m=b>>3==T?(at&plus(b))||at:at}
+    let autres=(h[0]|h[1]|h[2]|h[3])&~h[p];for(let i=0;i<t.length;i++)autres|=1<<t[i];
+    const L=[],O=[];let prec=-1;
+    while(m){const c=31-Math.clz32(m);m^=1<<c;
+      const eq=prec>=0&&prec>>3==c>>3&&PT[prec]==PT[c]&&!(autres&plus(c)&~plus(prec));prec=c;if(eq)continue;
+      let o;if(!t.length)o=(c&7)+(autres&plus(c)?0:10);
+      else if(t.length-w==2)o=PT[c]-(bat(c,t[w])?50:0)-(c&7)/10;
+      else o=bat(c,t[w])?100-(c&7):-PT[c]-(c&7)/10;
+      let i=L.length;while(i&&O[i-1]<o){L[i]=L[i-1];O[i]=O[i-1];i--}L[i]=c;O[i]=o}
+    return L;
+  }
+  function jouer(h,t,l,f,p,c,a,b){
+    h[p]^=1<<c;t.push(c);let v;
+    if(t.length<4)v=val(h,t,l,f,a,b);
+    else{const g=(l+maitre(t))&3,fin=!(h[0]|h[1]|h[2]|h[3]),x=g&1?0:PT[t[0]]+PT[t[1]]+PT[t[2]]+PT[t[3]]+(fin?10:0);
+      v=x+val(h,[],g,f|(1<<(g&1)),a-x,b-x)}
+    t.pop();h[p]^=1<<c;return v;
+  }
+  function val(h,t,l,f,a,b){
+    const p=(l+t.length)&3;let k,e,premier=-1;
+    if(!t.length){if(!h[p])return f==1?90:f==2?-90:0;
+      // bornes : on ne peut pas gagner plus que les points restants
+      let u=h[0]|h[1]|h[2]|h[3],R=10;while(u){const c=31-Math.clz32(u);R+=PT[c];u^=1<<c}
+      const lo=f&1?0:-90,hi=f&2?R:R+90;
+      if(lo>=b)return lo;if(hi<=a)return hi;
+      let x=0x811c9dc5,y=l*4+f+1;
+      for(let i=0;i<4;i++){x=Math.imul(x^h[i],0x01000193);x^=x>>>13;y=Math.imul(y+h[i],0x5bd1e995);y^=y>>>15}
+      k=(x>>>0)*1048576+(y>>>12);e=tt.get(k);
+      if(e){if(e[0]>=b)return e[0];if(e[1]<=a||e[0]==e[1])return e[1];a=Math.max(a,e[0]);b=Math.min(b,e[1]);premier=e[2]}}
+    const a0=a,b0=b,max=!(p&1),L=coups(h,t,p);let r=max?-999:999,top=L[0];
+    const i0=L.indexOf(premier);if(i0>0){L.splice(i0,1);L.unshift(premier)}
+    for(let i=0;i<L.length;i++){const c=L[i],v=jouer(h,t,l,f,p,c,a,b);
+      if(max){if(v>r){r=v;top=c}a=Math.max(a,r)}else{if(v<r){r=v;top=c}b=Math.min(b,r)}
+      if(a>=b)break}
+    if(k!==undefined){e=e||[-999,999,top];if(r>a0)e[0]=r;if(r<b0)e[1]=r;e[2]=top;tt.set(k,e)}
+    return r;
+  }
+  // recherche par fenêtres étroites
+  function viser(f,g){let lo=-999,hi=999;while(lo<hi){const b=g==lo?g+1:g;g=f(b-1,b);if(g<b)hi=g;else lo=g}return g}
+  const exact=(h,t,l,f,p,c,g=80)=>viser((a,b)=>jouer(h,t,l,f,p,c,a,b),g),
+  valeur=(h,l,g=80)=>viser((a,b)=>val(h,[],l,0,a,b),g);
+  return{val,jouer,coups,pts,bat,maitre,plus,exact,valeur};
+}
+
+function deduire(m,T,t,p,c,interdit){
+  if(!t.length)return;
+  const s=t[0]>>3,w=m.maitre(t),b=t[w],couleur=x=>(255<<x*8);
+  if(c>>3!=s){interdit[p]|=couleur(s);if(T<4&&s!=T&&t.length-w!=2){if(c>>3!=T)interdit[p]|=couleur(T);else if(b>>3==T&&c<b)interdit[p]|=m.plus(b)}}
+  else if((s==T||T==5)&&c<b)interdit[p]|=m.plus(b);
+}
+function humaine(m,T,{main,t,p,preneur,inconnues,interdit,liste,signal}){
+  const P=m.pts,s=c=>c>>3,r=c=>c&7,atout=c=>s(c)==T,
+  maitresse=c=>!(inconnues&m.plus(c)),
+  gardee=c=>maitresse(c)&&!(main&m.plus(c)),            // la plus forte qui reste de sa couleur
+  vide=(q,x)=>((interdit[q]>>>(x*8))&255)==255,
+  partenaire=(p+2)&3,adv=[(p+1)&3,(p+3)&3],
+  atoutsDehors=T<4&&(inconnues&(255<<T*8))!=0,
+  coupable=(q,x)=>atoutsDehors&&x!=T&&vide(q,x)&&!vide(q,T),
+  nbDans=x=>{let k=0;for(let i=0;i<8;i++)if(main&(1<<x*8+i))k++;return k},
+  // un 10 qui se retrouverait seul alors que l'As n'est pas tombé
+  dixMenace=c=>T<5&&!atout(c)&&r(c)<6&&(main&(1<<s(c)*8+6))!=0&&(inconnues&(1<<s(c)*8+7))!=0,
+  cout=c=>P(c)*10+r(c)+(gardee(c)?50:0)+(atout(c)?40:0)+(dixMenace(c)&&nbDans(s(c))==2?30:0),
+  jeter=l=>[...l].sort((a,b)=>cout(a)-cout(b))[0],
+  petit=l=>[...l].sort((a,b)=>P(a)-P(b)||r(a)-r(b))[0],
+  fort=l=>[...l].sort((a,b)=>r(b)-r(a))[0],
+  riche=l=>[...l].sort((a,b)=>P(b)-P(a)||r(a)-r(b))[0],
+  R=(c,regle,pensee)=>({c,regle,pensee});
+  if(liste.length==1)return R(liste[0],"Carte obligée","Je n’ai qu’une carte autorisée.");
+
+  // ---- j'ouvre ----
+  if(!t.length){
+    const at=liste.filter(atout),autres=liste.filter(c=>!atout(c)),attaque=(p&1)==(preneur&1),
+    advAtouts=atoutsDehors&&adv.some(q=>!vide(q,T));
+    if(attaque&&at.length&&advAtouts){
+      const haut=fort(at),bas=petit(at);
+      if(maitresse(haut))return R(haut,"Faire tomber les atouts",`${p==preneur?"J’ai pris":"Mon partenaire a pris"} et j’ai le plus fort atout : je le joue pour que les adversaires perdent les leurs.`);
+      if(P(bas)<10&&(p!=preneur||at.length>=3))return R(bas,p==preneur?"Faire tomber les atouts":"Rejouer atout à son partenaire",p==preneur?"Le plus fort atout est encore dehors : j’en joue un petit pour le faire sortir.":"Mon partenaire a pris : je lui rejoue un petit atout.");
+    }
+    const surs=autres.filter(c=>maitresse(c)&&!adv.some(q=>coupable(q,s(c))));
+    if(surs.length){
+      const c=[...surs].sort((a,b)=>P(b)-P(a)||nbDans(s(a))-nbDans(s(b)))[0];
+      return R(c,"Encaisser sa maîtresse",T>=4?"Personne ne peut passer au-dessus : je prends ce pli tout de suite.":"Personne ne peut passer au-dessus : je l’encaisse avant qu’on puisse la couper.");
+    }
+    const pourLui=autres.filter(c=>coupable(partenaire,s(c)));
+    if(pourLui.length){const c=petit(pourLui);return R(c,"Faire couper son partenaire",`Mon partenaire n’a plus de ${C[s(c)]} : j’en joue pour qu’il puisse couper.`)}
+    // mon partenaire m'a appelé dans une couleur : j'y retourne
+    const app=signal?signal[partenaire]:undefined;
+    if(app!==undefined&&inconnues&(1<<app*8+7)){const l=autres.filter(c=>s(c)==app&&!adv.some(q=>coupable(q,s(c))));
+      if(l.length){const petits=l.filter(c=>P(c)<10);return R(petit(petits.length?petits:l),"Répondre à l’appel",`Mon partenaire m’a appelé à ${C[app]}.`)}}
+    if(autres.length){
+      const sansCoupe=autres.filter(c=>!adv.some(q=>coupable(q,s(c)))),base=sansCoupe.length?sansCoupe:autres,
+      gene=c=>dixMenace(c)&&nbDans(s(c))==2?1:0,
+      c=[...base].sort((a,b)=>P(a)-P(b)||gene(a)-gene(b)||nbDans(s(b))-nbDans(s(a))||r(a)-r(b))[0];
+      if(dixMenace(c)&&nbDans(s(c))>=3)return R(c,"Faire sortir l’As","J’ouvre petit pour faire sortir l’As : mon 10 deviendra ensuite le plus fort.");
+      return R(c,"Ouvrir petit",P(c)?"Je n’ai rien de sûr : j’ouvre avec ce qui me coûte le moins.":"Je n’ai rien de sûr : j’ouvre avec une petite carte pour ne rien donner.");
+    }
+    const haut=fort(at);
+    if(maitresse(haut))return R(haut,"Jouer son plus fort atout","Il ne me reste que des atouts et celui-ci est le plus fort.");
+    return R(petit(at),"Ouvrir petit","Il ne me reste que des atouts : je joue le plus petit.");
+  }
+
+  const w=m.maitre(t),b=t[w],led=s(t[0]),ami=t.length-w==2,dernier=t.length==3,suivant=(p+1)&3,
+  fournit=s(liste[0])==led,gagnantes=liste.filter(c=>m.bat(c,b));
+
+  // ---- mon partenaire tient le pli ----
+  if(ami){
+    // fin de manche : son seul atout à points risque de tomber, on coupe son partenaire pour le sauver
+    const mes=liste.filter(atout);
+    if(T<4&&led!=T&&!fournit&&mes.length==1&&nbDans(T)==1&&P(mes[0])>=10&&!maitresse(mes[0])&&main.toString(2).split("1").length<=4&&(dernier||!coupable(suivant,led)))
+      return R(mes[0],"Sauver son atout",`C’est mon dernier atout et un plus fort est encore dehors : je coupe même mon partenaire pour mettre ses ${P(mes[0])} points à l’abri.`);
+    const sur=dernier||maitresse(b)&&(T>=4||atout(b)||!coupable(suivant,led));
+    if(!sur)return R(jeter(liste),"Rester prudent","Mon partenaire mène, mais ce n’est pas encore sûr : je ne risque pas de points.");
+    const libres=liste.filter(c=>!atout(c)),base=libres.length?libres:liste,
+    donnables=base.filter(c=>P(c)>0&&!gardee(c));
+    // appel : je me défausse d'une petite carte de la couleur où j'ai l'As
+    if(!fournit&&T<5&&!donnables.some(c=>P(c)>=10)){
+      const appels=libres.filter(c=>r(c)<3&&(main&(1<<s(c)*8+7)));
+      if(appels.length)return R(petit(appels),"Appel",`J’ai l’As à ${C[s(appels[0])]} : je le signale à mon partenaire.`)}
+    if(donnables.length){const c=riche(donnables);
+      if(m.bat(c,b))return R(c,"Mettre des points","Le pli est pour notre équipe : j’y mets des points, et c’est moi qui prends la main.");
+      return R(c,"Charger son partenaire",dernier?"Mon partenaire a gagné le pli : je lui donne des points.":"Personne ne peut battre la carte de mon partenaire : je lui donne des points.")}
+    const c=jeter(base);
+    if(m.bat(c,b))return R(c,"Garder la main dans l’équipe","Ma carte passe devant celle de mon partenaire : le pli reste à notre équipe.");
+    return R(c,"Laisser à son partenaire",P(c)?"Mon partenaire fait le pli : je donne ce qui me gêne le moins.":"Mon partenaire fait le pli : je lui laisse, et je garde mes cartes fortes.");
+  }
+
+  // ---- l'adversaire tient le pli et je peux le battre ----
+  if(gagnantes.length){
+    const moindre=[...gagnantes].sort((a,b)=>r(a)-r(b))[0];
+    if(led==T){
+      const chefs=gagnantes.filter(maitresse);
+      if(!dernier&&chefs.length)return R(fort(chefs),"Prendre avec sa maîtresse","J’ai le plus fort atout : je prends le pli.");
+      return R(moindre,"Monter à l’atout","À l’atout il faut monter : je mets le plus petit qui passe devant.");
+    }
+    if(!fournit)return R(moindre,"Couper au plus petit",`Je n’ai plus de ${C[led]} : je coupe avec le plus petit atout qui suffit.`);
+    if(dernier){
+      let c=riche(gagnantes);
+      if(T!=5&&r(c)==7){const dix=gagnantes.find(x=>r(x)==6);if(dix!==undefined)c=dix}
+      return R(c,"Dernier à jouer",P(c)?"Je suis le dernier : je prends le pli avec une carte qui rapporte, sans risque.":"Je suis le dernier : je prends le pli au moins cher.");
+    }
+    const sures=gagnantes.filter(c=>maitresse(c)&&(T>=4||!coupable(suivant,led)));
+    if(sures.length)return R(riche(sures),"Prendre avec sa maîtresse","Personne ne peut passer au-dessus : je prends le pli.");
+    if(t.length==1)return R(jeter(liste),"Deuxième : jouer petit","Je suis deuxième et mon partenaire joue après moi : je garde mes cartes fortes.");
+    let c=fort(gagnantes);
+    if(P(c)>=10&&!maitresse(c)){
+      const autres=gagnantes.filter(x=>P(x)<10);
+      if(!autres.length)return R(jeter(liste),"Protéger son 10","Je ne risque pas mon 10 : la carte plus forte n’est pas encore tombée.");
+      c=fort(autres);
+    }
+    return R(c,"Troisième : jouer fort","Mon partenaire ne tient pas le pli : je joue fort pour obliger le dernier à monter.");
+  }
+
+  // ---- je ne peux pas prendre ----
+  const c=jeter(liste);
+  if(fournit)return R(c,"Fournir petit",P(c)?"Je ne peux pas prendre : je mets la carte qui me coûte le moins.":"Je ne peux pas prendre : je fournis une petite carte sans points.");
+  if(liste.every(atout))return R(c,"Couper quand même","Je dois mettre un atout même s’il ne gagne pas : je donne le plus petit.");
+  return R(c,"Se défausser",P(c)?"Je ne peux pas prendre : je jette la carte qui me coûte le moins.":"Je ne peux pas prendre : je jette une carte sans points et je garde mes fortes.");
+}
+const WASM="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";
+return{moteur,deduire,humaine}})();
+function botPlay(s){const g=G,t=g.bid.t,m=IA.moteur(t),vers=c=>su(c)*8+str(c,t),interdit=[0,0,0,0],signal=[],main=g.hands[s];
+ let vues=0;
+ for(const pli of[...g.joues,g.trick]){const q=[];for(const x of pli){const c=vers(x.c),led=q.length?q[0]>>3:-1;
+   // une petite carte défaussée sur le pli du partenaire = appel dans cette couleur
+   if(q.length>1&&t<5&&c>>3!=led&&c>>3!=t&&(c&7)<3&&m.maitre(q)==q.length-2)signal[x.s]=c>>3;
+   IA.deduire(m,t,q,x.s,c,interdit);q.push(c);vues|=1<<c}}
+ const mien=main.reduce((a,c)=>a|1<<vers(c),0),ok=legal(main,g.trick,t,s),liste=ok.map(vers).sort((a,b)=>b-a);
+ const r=IA.humaine(m,t,{main:mien,t:g.trick.map(x=>vers(x.c)),p:s,preneur:g.bid.seat,inconnues:~(mien|vues),interdit,liste,signal});
+ return ok.find(c=>vers(c)==r.c)??ok[0]}
 
 /* ——— Réseau ——— */
-function view(s){const g=G;return{...g,left:g.endAt?Math.max(0,g.endAt-Date.now()):0,endAt:0,t:0,deck:0,hands:0,belS:0,tas:0,paquet:0,ann:null,hold:0,hand:[...g.hands[s]],nb:g.hands.map(h=>h.length),me:s,
+function view(s){const g=G;return{...g,left:g.endAt?Math.max(0,g.endAt-Date.now()):0,endAt:0,t:0,deck:0,hands:0,belS:0,tas:0,joues:0,paquet:0,ann:null,hold:0,hand:[...g.hands[s]],nb:g.hands.map(h=>h.length),me:s,
  legal:g.phase=='play'&&g.turn==s&&!g.lock?legal(g.hands[s],g.trick,g.bid.t,s):[]}}
 function later(f,ms){const g=G;setTimeout(()=>{if(G===g)f()},ms)}
 function publish(){if(!G)return;clearTimeout(timer);
@@ -502,7 +695,7 @@ const card=(c,cls='',attr='')=>{const s=su(c),r=rk(c),t=cfg.theme,art=r==7?as(s,
 const tile=(a,i,t,s,v='')=>btn(a,`<i>${i}</i><span><b>${t}</b><small>${s}</small></span>`,'tile',v);
 const btn=(a,l,cls='',v='')=>`<button class="${cls}" data-a="${a}" data-v="${v}">${l}</button>`;
 const choix=(k,l)=>`<div class="g">${l.map(([v,n])=>btn('set',n,cfg[k]==v?'on':'',k+':'+v)).join('')}</div>`;
-const regles=()=>`<h3>Jeu</h3>${choix('mode',[['belote','Belote'],['coinche','Coinche']])}<h3>Partie en</h3>${choix('goal',[[501,501],[1000,1000],[1500,1500],[2000,2000]])}<h3>Annonces (tierce, cinquante, cent, carrés)</h3>${choix('ann',[[1,'Avec'],[0,'Sans']])}<h3>Temps par tour</h3>${choix('chrono',[[15,'15 s'],[30,'30 s'],[60,'60 s'],[0,'Libre']])}`;
+const regles=()=>`<h3>Jeu</h3>${choix('mode',[['belote','Belote'],['coinche','Coinche']])}<h3>Partie en</h3>${choix('goal',[[501,501],[1000,1000],[1500,1500],[2000,2000]])}<input id="goal" type="number" inputmode="numeric" min="100" max="10000" placeholder="Autre score (100 à 10 000)" value="${[501,1000,1500,2000].includes(cfg.goal)?'':cfg.goal}"><h3>Annonces (tierce, cinquante, cent, carrés)</h3>${choix('ann',[[1,'Avec'],[0,'Sans']])}<h3>Temps par tour</h3>${choix('chrono',[[15,'15 s'],[30,'30 s'],[60,'60 s'],[0,'Libre']])}`;
 const back=btn('quit','Retour au menu','sec');
 function decor(){document.documentElement.dataset.skin=cfg.theme;const e={casino:'♠♥♦♣',noel:'❄',basket:'🏀',encre:'❄✦'}[cfg.theme];const l=[...e];
  $('#dec').innerHTML=cfg.anim?Array.from({length:14},(_,i)=>`<span class="dec" style="left:${i*7.3}%;font-size:${14+i*7%18}px;animation-duration:${11+i*5%13}s;animation-delay:-${i*3}s">${l[i%l.length]}</span>`).join(''):'';document.body.classList.toggle('anim',!!cfg.anim)}
@@ -524,14 +717,18 @@ function draw(){const a=$('#app');let h='';
   ${[0,2,1,3].map((s,i)=>`${i%2?'':`<h3>Équipe ${i/2+1}</h3>`}<div class="box seat">${seats[s]?av(s==me&&host?cfg.av:avs[s]):''}<b>${seats[s]?esc(seats[s])+(s==me?' (toi)':''):'Libre (robot au départ)'}</b>${host&&s?btn('move','Changer de place','',s):''}</div>`).join('')}
   <h3>Réglages de la partie</h3><div class="box">${host?regles()+`<h3>Vitesse des robots</h3>${choix('speed',[[1200,'Lente'],[700,'Normale'],[350,'Rapide']])}`:`<p>${l.mode=='coinche'?'Coinche':'Belote'} en ${l.goal} points, ${l.chrono?l.chrono+' s par tour':'sans chrono'}, ${l.ann?'avec':'sans'} annonces</p>`}</div>${host?btn('start','Lancer la partie','go'):'<p>L’hôte va lancer la partie…</p>'}${back}`}
  else h=game();
- a.innerHTML=h;colonnes(a);document.body.classList.toggle('enjeu',screen=='game');if(screen=='game')apres();else{vu={};document.querySelectorAll('.fx').forEach(e=>e.remove())}}
+ const deja=['.actions','.tour.moi','.feuille','.mise-centre'].filter(q=>a.querySelector?.(q));
+ a.innerHTML=h;colonnes(a);deja.forEach(q=>{const e=a.querySelector(q);if(e)e.style.animation='none'});document.body.classList.toggle('enjeu',screen=='game');if(screen=='game')apres();else{vu={};document.querySelectorAll('.fx').forEach(e=>e.remove())}}
 function colonnes(a){const t=a.querySelector?.(':scope>.table');a.classList?.toggle('jeu',!!t);if(!t)return;const g=document.createElement('div'),d=document.createElement('div');g.className='cg';d.className='cd';
  for(const e of [...a.children])(e.matches('.table,.tour,.hand')?d:g).append(e);a.append(g,d)}
 const COUL=['Pique','Cœur','Carreau','Trèfle','Sans atout','Tout atout'],court=t=>t<4?S[t]:t==4?'SA':'TA',rouge=t=>t==1||t==2?'r':'';
 const contrat=v=>v==250?'Capot':v==500?'Générale':v;
 // les atouts vont du côté des cartes fortes ; les couleurs alternent noir / rouge
-function trier(h,T){let o=[0,1,3,2];if(T<4){const i=o.indexOf(T);o=[...o.slice(i),...o.slice(0,i)]}
- const d=cfg.fort=='droite';if(d)o.reverse();
+// jamais deux couleurs rouges ou deux noires côte à côte quand c’est possible, puis l’atout du côté des cartes fortes
+function trier(h,T){const d=cfg.fort=='droite',pres=[0,1,3,2].filter(x=>h.some(c=>su(c)==x));
+ const perm=l=>l.length<2?[l]:l.flatMap((x,i)=>perm([...l.slice(0,i),...l.slice(i+1)]).map(r=>[x,...r]));
+ const note=o=>o.reduce((n,x,i)=>n+(i&&rouge(x)==rouge(o[i-1])?100:0),0)+(o.includes(T)?10*(d?o.length-1-o.indexOf(T):o.indexOf(T)):0);
+ const o=perm(pres).reduce((a,b)=>note(b)<note(a)?b:a);
  return[...h].sort((x,y)=>o.indexOf(su(x))-o.indexOf(su(y))||(d?-1:1)*(str(y,T??-1)-str(x,T??-1)))}
 
 /* La distribution : qui reçoit quoi, et quand */
@@ -567,7 +764,13 @@ function voler(){
  setTimeout(()=>calque.remove(),fin);
 }
 function banniere(html,cls='',retard=0){if(!cfg.anim)return;setTimeout(()=>{if(screen!='game')return;const e=document.createElement('div');e.className='fx ban '+cls;e.innerHTML=html;document.body.append(e);setTimeout(()=>e.remove(),1500)},retard)}
+// bandeau en travers de la table quand quelqu’un coupe
+function coupee(qui){setTimeout(()=>{const t=$('.table');if(!t||screen!='game')return;const r=t.getBoundingClientRect(),e=document.createElement('div');
+ e.className='fx coupee';Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(t).borderRadius});
+ e.innerHTML='<div><b>Coupé !</b></div>';document.body.append(e);setTimeout(()=>e.remove(),1300);bip(190);setTimeout(()=>bip(140),90);navigator.vibrate?.(40)},200)}
 function evenements(g){
+ const x=g.trick[g.trick.length-1],tr=g.bid?.t;
+ if(x&&g.trick.length>1&&tr<4&&su(g.trick[0].c)!=tr&&su(x.c)==tr&&vu.coupe!=g.n+'-'+x.c){vu.coupe=g.n+'-'+x.c;coupee(x.s==me?'Toi':esc(g.names[x.s]))}
  // prise / contrat : grand rappel de l’atout
  if(g.phase=='play'&&vu.atout!=g.n){vu.atout=g.n;if(!g.trick.length&&g.nb.every(n=>n==8)){const T=g.bid.t;banniere(`<i class="${rouge(T)}">${court(T)}</i><b>${g.mode=='coinche'?contrat(g.bid.v)+(g.coinche>1?' ×'+g.coinche:''):g.bid.seat==me?'Tu prends':esc(g.names[g.bid.seat])+' prend'}</b><small>${COUL[T]}</small>`,'atoutb');bip(660)}}
  g.said.forEach((m,s)=>{const k=g.n+'|'+s+'|'+m;if(m&&m!='Passe'&&/!/.test(m)&&vu['d'+s]!=k){vu['d'+s]=k;banniere(`<b>${m}</b><small>${s==me?'Toi':esc(g.names[s])}</small>`,'cri')}});
@@ -576,6 +779,9 @@ function evenements(g){
 }
 function apres(){voler();if(V)vu.main=[...V.hand];const reste=dist.fin-Date.now();clearTimeout(minut);if(reste>0)minut=setTimeout(()=>{if(screen=='game'){vu.retourner=1;draw()}},reste+20)}
 
+const bulleAnnonce=m=>{const fort=/[♠♥♦♣]|atout/.test(m);return`<b class="bul ${m=='Passe'?'passe':fort?'mise':''}">${m.replace('Sans atout','SA').replace('Tout atout','TA').replace(/[♠♥♦♣]/,x=>`<i class="${/[♥♦]/.test(x)?'r':''}">${x}</i>`)}</b>`};
+// le dernier pli, toujours sous les yeux : chaque carte du côté de celui qui l’a jouée
+function dernierPli(g,T,rel){const w=winner(g.prev,T).s;return`<button class="memo" data-a="last"><small>Dernier pli</small>${g.prev.map(p=>`<span class="m${rel(p.s)} ${rouge(su(p.c))} ${p.s==w?'w':''}">${R[rk(p.c)]}${S[su(p.c)]}</span>`).join('')}</button>`}
 function game(){if(!V.t){V.t=1;V.endAt=V.left?Date.now()+V.left:0}const g=V,rel=s=>(s-me+4)%4,T=g.bid?.t,us=team(me);
  preparer(g);evenements(g);
  const enDonne=Date.now()<dist.fin,ecoule=Date.now()-dist.debut,mine=g.turn==me&&!g.lock&&!enDonne;
@@ -587,9 +793,9 @@ function game(){if(!V.t){V.t=1;V.endAt=V.left?Date.now()+V.left:0}const g=V,rel=
    else{const tot=162+g.belV[0]+g.belV[1]+g.annPts[0]+g.annPts[1],but=Math.max(v||0,Math.floor(tot/2)+1),f=g.pts[A]+g.belV[A]+g.annPts[A];w=Math.min(100,f/but*100);obj=f>=but?`${qui} : objectif de ${but} atteint ✓`:`${qui} : encore <b>${but-f}</b> pour ${but}`}}
   h+=`<div class="atout"><span class="sym ${rouge(T)}">${court(T)}</span><div><strong>${g.mode=='coinche'?contrat(v)+(g.coinche>1?' ×'+g.coinche:'')+' · ':''}${COUL[T]}</strong><small>${g.bid.seat==me?'Tu as pris':'Pris par '+nom(g.bid.seat)}</small></div><div class="obj">${obj}<span class="jauge"><s style="width:${w}%"></s></span></div></div>`}
  else h+=`<div class="info">${g.bid?`${contrat(g.bid.v)} ${COUL[T]} par ${nom(g.bid.seat)}${g.coinche>1?' ×'+g.coinche:''}`:g.mode=='coinche'?g.last||'Les annonces':g.last||`${g.round==1?'1er':'2e'} tour · donneur : ${g.dealer==me?'toi':nom(g.dealer)}`}</div>`;
- h+=`<div class="table ${enDonne?'donne':''}">${[0,1,2,3].map(s=>`<div class="pl p${rel(s)} e${team(s)} ${g.turn==s&&!g.lock&&!enDonne&&(g.phase=='bid'||g.phase=='play')?'turn':''} ${g.lock&&g.win==s?'gagne-pli':''}"><i>${av(g.av[s])}</i>${g.dealer==s?'<em title="Donneur">D</em>':''}<span>${s==me?'Toi':nom(s)}</span>${s!=me?`<div class="backs">${'<u></u>'.repeat(g.nb[s])}</div>`:''}${g.said[s]?`<b class="bul">${g.said[s]}</b>`:''}</div>`).join('')}
-  ${g.trick.map((p,i)=>card(p.c,`tr t${rel(p.s)} ${fresh&&i==g.trick.length-1?'new':''} ${g.lock?'w'+rel(g.win):''} ${g.lock&&p.s==g.win?'meneuse':''}`,'tabindex="-1"')).join('')}${g.phase=='bid'&&g.turned!=null?'<u class="dos pile"></u>'+card(g.turned,'turned'+(vu.retourner?' retourne':''),'tabindex="-1"')+'<span class="label">Retourne</span>':''}${g.lock?`<div class="gain">${g.win==me?'Tu gagnes':nom(g.win)+' gagne'} +${g.trick.reduce((n,p)=>n+val(p.c,T),0)}</div>`:''}
-  ${g.prev&&g.phase=='play'?btn('last','↩<small>Pli</small>','coinb g'):''}${btn('emo','😀','coinb d')}</div>`;
+ h+=`<div class="table ${enDonne?'donne':''}">${[0,1,2,3].map(s=>`<div class="pl p${rel(s)} e${team(s)} ${g.turn==s&&!g.lock&&!enDonne&&(g.phase=='bid'||g.phase=='play')?'turn':''} ${g.lock&&g.win==s?'gagne-pli':''}"><i>${av(g.av[s])}</i>${g.dealer==s?'<em title="Donneur">D</em>':''}<span>${s==me?'Toi':nom(s)}</span>${s!=me?`<div class="backs">${'<u></u>'.repeat(g.nb[s])}</div>`:''}${g.said[s]?bulleAnnonce(g.said[s]):''}</div>`).join('')}
+  ${g.trick.map((p,i)=>card(p.c,`tr t${rel(p.s)} ${fresh&&i==g.trick.length-1?'new':''} ${g.lock?'w'+rel(g.win):''} ${g.lock&&p.s==g.win?'meneuse':''}`,'tabindex="-1"')).join('')}${g.phase=='bid'&&g.turned!=null?'<u class="dos pile"></u>'+card(g.turned,'turned'+(vu.retourner?' retourne':''),'tabindex="-1"')+'<span class="label">Retourne</span>':''}
+  ${g.prev&&g.phase=='play'?dernierPli(g,T,rel):''}${g.mode=='coinche'&&g.phase=='bid'&&g.bid&&!enDonne?`<div class="mise-centre"><small>${g.bid.seat==me?'Ton annonce':nom(g.bid.seat)}${g.coinche>1?' · coinché':''}</small><b>${contrat(g.bid.v)}</b><i class="${rouge(g.bid.t)}">${court(g.bid.t)}</i></div>`:''}${btn('emo','😀','coinb d')}</div>`;
  if(!enDonne)vu.retourner=0;
  let aide=g.phase=='bid'?'à toi de parler':'à toi de jouer';
  if(g.phase=='play'&&mine&&g.trick.length){const led=su(g.trick[0].c),all=c=>g.legal.every(x=>su(x)==c);aide=all(led)?'fournis à '+S[led]:T<4&&all(T)?'coupe à '+S[T]:'joue ce que tu veux'}
@@ -600,8 +806,8 @@ function game(){if(!V.t){V.t=1;V.endAt=V.left?Date.now()+V.left:0}const g=V,rel=
   if(g.mode=='belote'){const r=su(g.turned),ts=g.round==1?[r]:[0,1,2,3].filter(t=>t!=r);
    h+=`<div class="actions"><div class="rang">${ts.map(t=>btn('take',`<i class="${rouge(t)}">${S[t]}</i><small>${g.round==1?'Prendre':COUL[t]}</small>`,'suit',t)).join('')}${g.round==2?btn('take','<i>A</i><small>Sans atout</small>','suit',4)+btn('take','<i class="ta">♠<u>♥</u>♣<u>♦</u></i><small>Tout atout</small>','suit',5):''}</div>${btn('pass','Passer','passer')}</div>`}
   else if(g.coinche==2)h+=`<div class="actions"><div class="rang">${btn('sur','Surcoinche !','dire')}${btn('pass','Passer','passer')}</div></div>`;
-  else{const min=(g.bid?.v||70),vs=[80,90,100,110,120,130,140,150,160,250,500].filter(v=>v>min);if(vs.length&&!vs.includes(pick.v))pick.v=vs[0];const i=vs.indexOf(pick.v);
-   h+=`<div class="actions">${vs.length?`<div class="trois">${(innerHeight<=720&&innerWidth<innerHeight?[0,1,2,3,4,5]:[0,1,4,2,3,5]).map(t=>btn('pt',t<4?`<i class="${rouge(t)}">${S[t]}</i>`:t==4?'<i>A</i>':'<i class="ta">♠<u>♥</u>♣<u>♦</u></i>','suit '+(pick.t==t?'on':''),t)).join('')}</div><div class="pas">${btn('pv','−','',vs[Math.max(0,i-1)])}<b>${contrat(pick.v)}</b>${btn('pv','+','',vs[Math.min(vs.length-1,i+1)])}${btn('pv','Capot','petit',vs.includes(250)?250:pick.v)}</div>`:''}
+  else{const min=(g.bid?.v||70),vs=[80,90,100,110,120,130,140,150,160,250,500].filter(v=>v>min);if(vs.length&&(pick.n!=g.n||!vs.includes(pick.v))){pick.v=vs[0];pick.n=g.n}const i=vs.indexOf(pick.v);
+   h+=`<div class="actions">${vs.length?`<div class="trois">${(innerHeight<=720&&innerWidth<innerHeight?[0,1,2,3,4,5]:[0,1,4,2,3,5]).map(t=>btn('pt',t<4?`<i class="${rouge(t)}">${S[t]}</i>`:t==4?'<i>A</i>':'<i class="ta">♠<u>♥</u>♣<u>♦</u></i>','suit '+(pick.t==t?'on':''),t)).join('')}</div><div class="montants">${[80,90,100,110,120,130,140,150,160,250,500].map(v=>`<button class="${pick.v==v?'on':''}" data-a="pv" data-v="${v}" ${vs.includes(v)?'':'disabled'}>${v==500?'Géné.':contrat(v)}</button>`).join('')}</div>`:''}
    <div class="rang">${btn('pass','Passer','passer')}${g.bid&&team(g.bid.seat)!=us?btn('co','Coincher','coincher'):''}${vs.length?btn('say',`Annoncer ${contrat(pick.v)} ${court(pick.t)}`,'dire'):''}</div></div>`}}
  // feuilles par-dessus la table
  const feuille=(c,fermer=true)=>`<div class="voile"><div class="feuille">${c}${fermer?btn('noask','Fermer','sec'):''}</div></div>`;
@@ -616,6 +822,9 @@ function game(){if(!V.t){V.t=1;V.endAt=V.left?Date.now()+V.left:0}const g=V,rel=
   ${host?(g.phase=='end'?btn('next','Ramasser, couper et redonner','go'):btn('again','Rejouer','go')):'<p>En attente de l’hôte…</p>'}${btn('quit','Retour au menu','sec')}`,false)}
  return h}
 function names(){const bots=seats.map(n=>n?0:1),N=['Max','Léa','Sam'];let i=0;return[seats.map(n=>n||N[i++]),bots]}
+document.addEventListener('change',e=>{if(e.target.id!='goal')return;const n=Math.round(+e.target.value);
+ if(n>=100&&n<=10000){cfg.goal=n;store.set('cfg',{...cfg,lobby:0});if(screen=='lobby')lobbyMsg()}else e.target.value=[501,1000,1500,2000].includes(cfg.goal)?'':cfg.goal;
+ document.querySelectorAll('[data-v^="goal:"]').forEach(b=>b.classList.toggle('on',b.dataset.v=='goal:'+cfg.goal))});
 document.addEventListener('input',e=>{if(e.target.id=='nom'){cfg.nom=e.target.value.trim();store.set('cfg',{...cfg,lobby:0})}if(e.target.id=='code')code=e.target.value});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset;
  if(a=='set'){const[k,x]=v.split(':');cfg[k]=isNaN(x)?x:+x;store.set('cfg',{...cfg,lobby:0});decor();if(screen=='lobby')lobbyMsg()}
@@ -641,7 +850,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='take')return act({bid:{t:+v}});
  else if(a=='pass')return act({bid:{pass:1}});
  else if(a=='co'||a=='sur')return act({bid:{[a]:1}});
- else if(a=='say')return act({bid:{...pick}});
+ else if(a=='say')return act({bid:{t:pick.t,v:pick.v}});
  else if(a=='pt')pick.t=+v;else if(a=='pv')pick.v=+v;
  else if(a=='menu')msg=msg=='menu'?'':'menu';
  else if(a=='next')return act({next:1});
