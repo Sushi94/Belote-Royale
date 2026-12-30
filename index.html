@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Belote Royale"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2b030c">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Figtree:wght@400;600;800&family=Limelight&family=Playfair+Display:wght@600&family=Big+Shoulders+Display:wght@800&family=Mountains+of+Christmas:wght@700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
 :root[data-skin="noel"]{--fond:#2b050b;--fond-img:radial-gradient(ellipse 130% 75% at 50% 10%,#a8192c 0%,#640c18 48%,#240308 100%);--carte:#0d3524ee;--nav:#0d3524;--bouton:#155239;--trait:#c99a45;--fg:#fff7e8;--soft:#f2ddc6;--accent:#ffd166;--encre:#3a0a04;--titre:#ffe6a8;--orbite:#fff;--disp:'Playfair Display',Georgia,serif;--titre-font:'Mountains of Christmas','Playfair Display',cursive}
 :root[data-skin="noel"] h1{font-size:4rem;font-weight:700;letter-spacing:.02em;text-shadow:0 3px 0 #7a0d1c,0 0 24px #ffd16699}
@@ -642,6 +642,30 @@ function publish(){if(!G)return;clearTimeout(timer);
  if(actif&&(g.bots[s]||g.endAt))timer=setTimeout(()=>{if(G!==g)return;g.phase=='bid'?bid(s,g.bots[s]?botBid(s):{pass:1}):play(s,botPlay(s));publish()},g.bots[s]?attente+cfg.speed:Math.max(0,g.endAt-Date.now()))}
 function act(a){if(!host)return conn?.open&&conn.send({k:'a',a});apply(0,a)}
 function apply(s,a){if(!G)return;if(a.emo!=null)return emote(s,a.emo);if(a.bid)bid(s,a.bid);else if(a.c!=null)play(s,a.c);else if(a.next&&G.phase=='end'&&s==0)deal();publish()}
+/* Liaison par relais internet : aucune connexion directe entre téléphones.
+   Même interface que l'ancienne (PeerJS), pour que le reste du jeu ne change pas. */
+const RELAIS='wss://broker.emqx.io:8084/mqtt',SUJET='beloteroyale/';
+if(window.mqtt)window.Peer=class{
+ constructor(id){this.id=id||'inv-'+Math.random().toString(36).slice(2,12);this.h={};this.c={};this.vu=Date.now();this.go();this.t=setInterval(()=>this.tic(),5000)}
+ on(e,f){this.h[e]=f}
+ go(){const m=this.m=mqtt.connect(RELAIS,{keepalive:20,reconnectPeriod:2000,connectTimeout:9000});
+  if(!this.ouvert)this.d=setTimeout(()=>this.h.error?.({type:'network'}),10000);
+  m.on('connect',()=>m.subscribe(SUJET+this.id,{qos:1},err=>{if(err||this.ouvert)return;this.ouvert=1;clearTimeout(this.d);this.h.open?.()}));
+  m.on('message',(t,b)=>{try{this.recu(JSON.parse(b))}catch(e){console.error(e)}});m.on('error',e=>console.warn(e))}
+ tx(c,t,d){this.m.publish(SUJET+c.peer,JSON.stringify({f:this.id,n:c.n,t,d,q:++c.q}),{qos:1})}
+ lien(peer,n){const c=this.c[n]={peer,n,h:{},q:0,vq:0,vu:Date.now(),on:(e,f)=>c.h[e]=f,send:d=>this.tx(c,'d',d),close:()=>{if(this.c[n]!==c)return;this.tx(c,'x');this.ferme(c)}};return c}
+ ferme(c){delete this.c[c.n];c.open=false;c.h.close?.()}
+ connect(peer){const c=this.lien(peer,Math.random().toString(36).slice(2));this.tx(c,'o');setTimeout(()=>{if(!c.open&&this.c[c.n]===c){delete this.c[c.n];this.h.error?.({type:'peer-unavailable'})}},6000);return c}
+ recu(x){let c=this.c[x.n];
+  if(x.t=='o'){if(c||!this.h.connection)return;c=this.lien(x.f,x.n);c.vq=x.q;c.open=true;this.h.connection(c);this.tx(c,'k');c.h.open?.();return}
+  if(!c||x.f!==c.peer||x.q<=c.vq)return;c.vq=x.q;c.vu=Date.now();
+  if(x.t=='k'){if(!c.open){c.open=true;c.h.open?.()}}else if(x.t=='d')c.h.data?.(x.d);else if(x.t=='x')this.ferme(c)}
+ /* battement : repère un joueur parti (sauf si c'est nous qui dormions) */
+ tic(){const n=Date.now(),dormi=n-this.vu>12000;this.vu=n;for(const c of Object.values(this.c)){if(!c.open)continue;if(dormi)c.vu=n;if(n-c.vu>22000){c.close();continue}this.tx(c,'h')}}
+ disconnect(){this.m.end(true);this.go()}
+ reconnect(){}
+ destroy(){Object.values(this.c).forEach(c=>c.close());this.destroyed=true;clearInterval(this.t);clearTimeout(this.d);setTimeout(()=>this.m.end(),200)}
+};
 const PRE='belote-amis-kg-';
 function lobbyMsg(){avs[0]=cfg.av;for(const s in conns)if(conns[s].open)conns[s].send({k:'l',avs,seats,code,me:+s,mode:cfg.mode,goal:cfg.goal,chrono:cfg.chrono,ann:cfg.ann})}
 function quit(){G=null;V=null;clearTimeout(timer);const p=peer;peer=null;setTimeout(()=>p?.destroy(),300);bandeau(0);relance=null;conns={};conn=null;host=true;screen='menu';msg='';draw()}
@@ -670,7 +694,7 @@ function bandeau(on){let e=$('.reco');if(!on)return e?.remove();if(!e){e=documen
 function join(k){k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!=5)return fail('Le code fait 5 caractères.');if(!window.Peer)return fail('Pas de connexion internet.');
  quit();host=false;code=k;screen='wait';msg='Connexion au salon…';draw();
  const p=peer=new Peer();let essais=0,deja=0,garde,cause='',pings=0;
- const pourquoi=()=>deja?'Connexion perdue. Entre le même code pour revenir.':cause=='peer-unavailable'?'Aucun salon avec ce code. L’écran de l’hôte doit indiquer « Salon en ligne ».':/network|server|socket/.test(cause)?'Le serveur de connexion ne répond pas. Réessaie dans quelques minutes.':'La liaison entre les téléphones échoue. Essayez sur le même Wi-Fi.';
+ const pourquoi=()=>deja?'Connexion perdue. Entre le même code pour revenir.':cause=='peer-unavailable'?'Aucun salon avec ce code. L’écran de l’hôte doit indiquer « Salon en ligne ».':/network|server|socket/.test(cause)?'Le serveur de connexion ne répond pas. Réessaie dans quelques minutes.':'La liaison avec le relais a échoué. Vérifie internet et réessaie.';
  const lost=t=>{if(peer!==p)return;ss.set('salon',0);quit();fail(t)};
  const plus=e=>{if(e?.type)cause=e.type;if(peer!==p)return;clearTimeout(garde);if(++essais>(deja?40:12))return lost(pourquoi());if(deja)bandeau(1);else{msg='Connexion au salon… nouvel essai';draw()}garde=setTimeout(relier,3000)};
  const relier=()=>{if(peer!==p)return;clearTimeout(garde);if(p.destroyed)return lost(pourquoi());if(p.disconnected){p.reconnect();return plus()}
